@@ -1,0 +1,20 @@
+{
+  "@@locale": "en",
+  "appTitle": "Today",
+  "@appTitle": {
+    "description": "Application name"
+  },
+  "tabToday": "Today",
+  "tabTimeline": "Timeline",
+  "tabJourney": "Journey",
+  "tabYou": "You",
+  "captureHint": "What's on your mind?",
+  "captureSave": "Save",
+  "morningBriefTitle": "Morning Brief",
+  "morningBriefEmpty": "Here's a calm start. Capture your first thought to shape tomorrow's brief.",
+  "todaysMissionTitle": "Today's Mission",
+  "timelineEmpty": "Your day will appear here. Tap Capture to add your first item.",
+  "journeyEmpty": "Complete missions and reflect daily to see your progress here.",
+  "settingsTitle": "Settings",
+  "guestModeBanner": "You're using Today as a guest. Sign in anytime to sync across devices."
+}
