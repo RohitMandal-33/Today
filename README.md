@@ -66,30 +66,85 @@ flutter run
 - **Theme**: Warm-neutral light/dark with time-of-day accent color
 - **Localization**: English strings externalized via ARB files
 
+## Try the core loop (offline)
+
+```bash
+flutter run
+```
+
+1. Tap the center **+** button
+2. Type something like `Call mom tomorrow` or `Meeting at 3pm`
+3. Confirm or change the detected type (Task / Event / Note / Reminder)
+4. Save — it appears on **Today** and **Timeline**
+5. On Timeline, tap the circle to complete a **task** (+10 XP), or use ⋮ to edit
+6. Tap **Reflect** on Today — answer one short prompt (+15 XP, skippable)
+7. Check **Journey** for level and XP progress
+8. Connect **Calendar** from Today or You — events feed Morning Brief
+9. Morning Brief + Mission update from open items + calendar
+
 ## MVP build order (recommended)
 
 Follow PRD Ch.30 scope. Suggested sprint sequence:
 
-1. **Core loop** — Quick Capture + NL classification stub + Timeline
-2. **Morning Brief** — Local placeholder brief → FastAPI LLM pipeline
-3. **Calendar** — Google/Apple calendar read integration
-4. **Gamification** — XP on task complete, companion reactions
-5. **Reflection** — End-of-day prompt + journal entries in Timeline
-6. **Sync** — Supabase auth + change-log reconciliation
-7. **Notifications** — FCM morning brief + mission reminders
+1. ~~**Core loop** — Quick Capture + NL classification stub + Timeline~~ *(done)*
+2. ~~**Morning Brief** — Local placeholder brief~~ *(done)* → FastAPI LLM pipeline next
+3. ~~**Daily Reflection** — End-of-day prompt~~ *(done)*
+4. ~~**Gamification** — XP on capture / complete / reflect~~ *(done)*
+5. ~~**Calendar** — Google/Apple calendar read integration~~ *(done)*
+6. ~~**Sync** — change-log queue + optional Supabase push~~ *(done)*
+7. ~~**Notifications** — local schedule for 3 default moments~~ *(done)* → FCM later
 8. **Security** — Biometric app lock, secure token storage
 
-## Environment setup (when backend is ready)
+## Cloud sync (optional)
 
-Create `today_app/.env` (do not commit):
+Sync is offline-first. Captures always write to Drift + a local change log.
 
+Without Supabase keys, changes stay queued (see **You → Cloud Sync**).
+
+With keys:
+
+```bash
+flutter run \
+  --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=YOUR_ANON_KEY
 ```
-SUPABASE_URL=
-SUPABASE_ANON_KEY=
-API_BASE_URL=
+
+Then tap **Enable sync** in the You tab (anonymous auth).
+
+Create this table in Supabase SQL editor:
+
+```sql
+create table if not exists sync_changes (
+  id text primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  entity_type text not null,
+  entity_id text not null,
+  operation text not null,
+  payload jsonb,
+  created_at timestamptz not null default now()
+);
+
+alter table sync_changes enable row level security;
+
+create policy "Users manage own sync changes"
+  on sync_changes for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
 ```
 
-Wire these in `bootstrap.dart` via `supabase_flutter`.
+Also enable **Anonymous** sign-in under Authentication → Providers.
+
+## Notifications
+
+Locally scheduled (works offline). Cap: **3/day**. Quiet hours: **10pm–7am**.
+
+| Moment | Default time | Opens |
+|---|---|---|
+| Morning Brief | 7:30 | `/today/brief` |
+| Mission check-in | 12:00 | `/today` |
+| Evening reflection | 21:00 | Reflection sheet |
+
+Configure under **You → Notifications**. FCM remote delivery can replace/augment this later.
 
 ## Performance targets (PRD Ch.28)
 

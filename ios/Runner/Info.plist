@@ -47,6 +47,10 @@
 			</array>
 		</dict>
 	</dict>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Today reads your calendars to include today's events in your Morning Brief.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Today reads your calendars to include today's events in your Morning Brief.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

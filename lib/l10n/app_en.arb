@@ -16,5 +16,54 @@
   "timelineEmpty": "Your day will appear here. Tap Capture to add your first item.",
   "journeyEmpty": "Complete missions and reflect daily to see your progress here.",
   "settingsTitle": "Settings",
-  "guestModeBanner": "You're using Today as a guest. Sign in anytime to sync across devices."
+  "guestModeBanner": "You're using Today as a guest. Sign in anytime to sync across devices.",
+  "reflectionTitle": "Daily Reflection",
+  "reflectionHint": "A sentence is enough…",
+  "reflectionSave": "Save reflection",
+  "reflectionSkip": "Skip for today",
+  "reflectionPrompt": "Close your day with one short thought.",
+  "reflectionDone": "You reflected today — nice work.",
+  "reflectionStart": "Reflect",
+  "xpLabel": "XP",
+  "levelLabel": "Level",
+  "calendarTitle": "Calendar",
+  "calendarConnect": "Connect",
+  "calendarDisconnect": "Disconnect",
+  "calendarConnectHint": "Connect your device calendars to shape Morning Brief.",
+  "calendarConnected": "Calendar connected",
+  "calendarDenied": "Calendar access was not granted. You can try again anytime.",
+  "calendarEmpty": "Nothing on your calendar for today.",
+  "calendarAllDay": "All day",
+  "calendarRefresh": "Refresh calendar",
+  "syncTitle": "Cloud Sync",
+  "syncEnable": "Enable sync",
+  "syncDisable": "Disable",
+  "syncNow": "Sync now",
+  "syncEnableHint": "Enable sync to back up your captures across devices.",
+  "syncEnabled": "Cloud sync is on. Changes upload when you're online.",
+  "syncNotConfigured": "Cloud sync queues locally until Supabase keys are added.",
+  "syncNoPending": "No pending changes",
+  "syncPendingCount": "{count} pending change(s)",
+  "@syncPendingCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "syncLastAt": "Last synced",
+  "notificationsTitle": "Notifications",
+  "notificationsSubtitle": "At most 3 gentle nudges a day. Quiet hours 10pm–7am.",
+  "notificationsEnabled": "Enable notifications",
+  "notificationsMorning": "Morning Brief",
+  "notificationsMission": "Mission check-in",
+  "notificationsReflection": "Evening reflection",
+  "notificationsQuietHours": "Quiet hours: {start}–{end}",
+  "@notificationsQuietHours": {
+    "placeholders": {
+      "start": { "type": "String" },
+      "end": { "type": "String" }
+    }
+  },
+  "notificationsAllow": "Allow notifications",
+  "notificationsPermissionGranted": "Notifications scheduled for today",
+  "notificationsPermissionDenied": "Permission not granted — you can enable it in system settings"
 }

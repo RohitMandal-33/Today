@@ -63,3 +63,46 @@ class SyncChanges extends Table {
   DateTimeColumn get createdAt => dateTime()();
   BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
 }
+
+/// Daily reflection entries (PRD Ch.14, 21.13) — shown in Timeline stream.
+class ReflectionEntries extends Table {
+  TextColumn get id => text()();
+  DateTimeColumn get date => dateTime()();
+  TextColumn get prompt => text()();
+  TextColumn get answer => text()();
+  DateTimeColumn get createdAt => dateTime()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Idempotent XP ledger (PRD Ch.21.14) — prevents double-award offline/online.
+@TableIndex(name: 'uq_xp_event', columns: {#eventType, #sourceId}, unique: true)
+class XpEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get eventType => text()();
+  TextColumn get sourceId => text()();
+  IntColumn get xpAmount => integer()();
+  DateTimeColumn get createdAt => dateTime()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Local read-through cache of device calendar events (PRD Ch.21.8).
+class CachedCalendarEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get calendarId => text()();
+  TextColumn get calendarName => text().nullable()();
+  TextColumn get title => text()();
+  DateTimeColumn get startAt => dateTime()();
+  DateTimeColumn get endAt => dateTime()();
+  BoolColumn get allDay => boolean().withDefault(const Constant(false))();
+  TextColumn get location => text().nullable()();
+  DateTimeColumn get syncedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

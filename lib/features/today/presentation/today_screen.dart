@@ -4,11 +4,39 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/domain/item_type.dart';
+import '../../../core/providers/calendar_provider.dart';
 import '../../../core/providers/database_provider.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../calendar/domain/calendar_service.dart';
+import '../../calendar/domain/day_calendar_event.dart';
+import '../../reflection/presentation/reflection_sheet.dart';
+import 'today_brief_provider.dart';
+
+export 'today_brief_provider.dart' show todayBriefProvider;
+
+final itemsStreamProvider = StreamProvider.autoDispose<List<Item>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return db.watchAllItems();
+});
+
+final todayReflectionProvider = StreamProvider.autoDispose<ReflectionEntry?>((ref) {
+  final db = ref.watch(databaseProvider);
+  final now = DateTime.now();
+  return db.watchAllReflections().map((reflections) {
+    for (final reflection in reflections) {
+      if (reflection.date.year == now.year &&
+          reflection.date.month == now.month &&
+          reflection.date.day == now.day) {
+        return reflection;
+      }
+    }
+    return null;
+  });
+});
 
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
@@ -16,32 +44,52 @@ class TodayScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final db = ref.watch(databaseProvider);
     final today = DateTime.now();
+    final briefAsync = ref.watch(todayBriefProvider);
+    final itemsAsync = ref.watch(itemsStreamProvider);
+    final reflectionAsync = ref.watch(todayReflectionProvider);
+    final calendarAsync = ref.watch(todayCalendarEventsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(_formatDate(today))),
+      appBar: AppBar(
+        title: Text(_formatDate(today)),
+        actions: [
+          IconButton(
+            tooltip: l10n.calendarRefresh,
+            icon: const Icon(Icons.sync),
+            onPressed: () async {
+              await ref.read(calendarServiceProvider).syncWindow();
+              ref.invalidate(calendarConnectedProvider);
+            },
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
           _MorningBriefCard(
-            briefFuture: db.getBriefForDate(today),
+            briefAsync: briefAsync,
             onExpand: () => context.push(AppRoutes.todayBrief),
           ),
           const SizedBox(height: AppSpacing.md),
-          _MissionCard(briefFuture: db.getBriefForDate(today)),
+          _MissionCard(briefAsync: briefAsync),
           const SizedBox(height: AppSpacing.md),
-          Text(l10n.tabTimeline, style: Theme.of(context).textTheme.titleMedium),
+          _CalendarCard(calendarAsync: calendarAsync),
+          const SizedBox(height: AppSpacing.md),
+          _ReflectionCard(reflectionAsync: reflectionAsync),
+          const SizedBox(height: AppSpacing.md),
+          Text('Open today', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm),
-          StreamBuilder<List<Item>>(
-            stream: db.watchAllItems(),
-            builder: (context, snapshot) {
-              final items = snapshot.data ?? [];
-              if (items.isEmpty) {
+          itemsAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, _) => Text('Could not load items: $e'),
+            data: (items) {
+              final open = items.where((i) => !i.isCompleted).take(5).toList();
+              if (open.isEmpty) {
                 return EmptyStateCard(message: l10n.timelineEmpty);
               }
               return Column(
-                children: items.take(5).map((item) => _ItemTile(item: item)).toList(),
+                children: open.map((item) => _ItemTile(item: item)).toList(),
               );
             },
           ),
@@ -56,9 +104,9 @@ class TodayScreen extends ConsumerWidget {
 }
 
 class _MorningBriefCard extends StatelessWidget {
-  const _MorningBriefCard({required this.briefFuture, required this.onExpand});
+  const _MorningBriefCard({required this.briefAsync, required this.onExpand});
 
-  final Future<Brief?> briefFuture;
+  final AsyncValue<Brief> briefAsync;
   final VoidCallback onExpand;
 
   @override
@@ -76,12 +124,9 @@ class _MorningBriefCard extends StatelessWidget {
             children: [
               Text(l10n.morningBriefTitle, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: AppSpacing.sm),
-              FutureBuilder<Brief?>(
-                future: briefFuture,
-                builder: (context, snapshot) {
-                  final narrative = snapshot.data?.narrative ?? l10n.morningBriefEmpty;
-                  return Text(narrative, style: Theme.of(context).textTheme.bodyLarge);
-                },
+              Text(
+                _briefNarrative(briefAsync, l10n.morningBriefEmpty),
+                style: Theme.of(context).textTheme.bodyLarge,
               ),
             ],
           ),
@@ -92,9 +137,9 @@ class _MorningBriefCard extends StatelessWidget {
 }
 
 class _MissionCard extends StatelessWidget {
-  const _MissionCard({required this.briefFuture});
+  const _MissionCard({required this.briefAsync});
 
-  final Future<Brief?> briefFuture;
+  final AsyncValue<Brief> briefAsync;
 
   @override
   Widget build(BuildContext context) {
@@ -108,15 +153,167 @@ class _MissionCard extends StatelessWidget {
           children: [
             Text(l10n.todaysMissionTitle, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
-            FutureBuilder<Brief?>(
-              future: briefFuture,
-              builder: (context, snapshot) {
-                final mission = snapshot.data?.missionText ??
-                    'Capture one thing that matters today — your brief will personalize from there.';
-                return Text(mission, style: Theme.of(context).textTheme.bodyLarge);
+            Text(
+              _briefMission(
+                briefAsync,
+                'Capture one thing that matters today — your brief will personalize from there.',
+              ),
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CalendarCard extends ConsumerWidget {
+  const _CalendarCard({required this.calendarAsync});
+
+  final AsyncValue<List<DayCalendarEvent>> calendarAsync;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final connectedAsync = ref.watch(calendarConnectedProvider);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.calendarTitle, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.sm),
+            connectedAsync.when(
+              loading: () => const SizedBox.shrink(),
+              error: (_, _) => Text(l10n.calendarConnectHint),
+              data: (connected) {
+                if (!connected) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.calendarConnectHint, style: Theme.of(context).textTheme.bodyLarge),
+                      const SizedBox(height: AppSpacing.md),
+                      FilledButton.tonal(
+                        onPressed: () async {
+                          final result = await ref.read(calendarServiceProvider).connect();
+                          ref.invalidate(calendarConnectedProvider);
+                          if (!context.mounted) return;
+                          final message = switch (result) {
+                            CalendarConnectResult.connected => l10n.calendarConnected,
+                            CalendarConnectResult.denied => l10n.calendarDenied,
+                          };
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+                          );
+                        },
+                        child: Text(l10n.calendarConnect),
+                      ),
+                    ],
+                  );
+                }
+
+                return calendarAsync.when(
+                  loading: () => const LinearProgressIndicator(),
+                  error: (_, _) => Text(
+                    l10n.calendarEmpty,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                  data: (events) {
+                    if (events.isEmpty) {
+                      return Text(l10n.calendarEmpty, style: Theme.of(context).textTheme.bodyLarge);
+                    }
+                    return Column(
+                      children: events.take(4).map((event) {
+                        final time = event.allDay
+                            ? l10n.calendarAllDay
+                            : DateFormat.jm().format(event.startAt);
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.event_outlined),
+                          title: Text(event.title),
+                          subtitle: Text(
+                            event.calendarName == null
+                                ? time
+                                : '$time · ${event.calendarName}',
+                          ),
+                        );
+                      }).toList(),
+                    );
+                  },
+                );
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ReflectionCard extends StatelessWidget {
+  const _ReflectionCard({required this.reflectionAsync});
+
+  final AsyncValue<ReflectionEntry?> reflectionAsync;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: reflectionAsync.when(
+          loading: () => const SizedBox(
+            height: 24,
+            width: 24,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          error: (_, _) => Text(l10n.reflectionPrompt),
+          data: (reflection) {
+            if (reflection != null) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.nightlight_round, color: Theme.of(context).colorScheme.primary),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(l10n.reflectionTitle, style: Theme.of(context).textTheme.titleMedium),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(l10n.reflectionDone, style: Theme.of(context).textTheme.bodyMedium),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    reflection.answer,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  TextButton(
+                    onPressed: () => showReflectionSheet(context, existing: reflection),
+                    child: const Text('View'),
+                  ),
+                ],
+              );
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.reflectionTitle, style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.sm),
+                Text(l10n.reflectionPrompt, style: Theme.of(context).textTheme.bodyLarge),
+                const SizedBox(height: AppSpacing.md),
+                FilledButton.tonal(
+                  onPressed: () => showReflectionSheet(context),
+                  child: Text(l10n.reflectionStart),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -130,20 +327,33 @@ class _ItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final type = ItemType.fromStorage(item.type);
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(_iconForType(item.type)),
+      leading: Icon(type.icon),
       title: Text(item.content),
-      subtitle: Text(DateFormat.jm().format(item.createdAt)),
+      subtitle: Text('${type.label} · ${DateFormat.jm().format(item.createdAt)}'),
     );
   }
+}
 
-  IconData _iconForType(String type) {
-    return switch (type) {
-      'task' => Icons.check_circle_outline,
-      'event' => Icons.event_outlined,
-      'reminder' => Icons.notifications_outlined,
-      _ => Icons.note_outlined,
-    };
-  }
+/// Prefer previous brief text while a new one regenerates — avoids flicker.
+String _briefNarrative(AsyncValue<Brief> briefAsync, String fallback) {
+  return briefAsync.when(
+    skipLoadingOnReload: true,
+    skipLoadingOnRefresh: true,
+    data: (brief) => brief.narrative,
+    loading: () => briefAsync.asData?.value.narrative ?? fallback,
+    error: (_, _) => briefAsync.asData?.value.narrative ?? fallback,
+  );
+}
+
+String _briefMission(AsyncValue<Brief> briefAsync, String fallback) {
+  return briefAsync.when(
+    skipLoadingOnReload: true,
+    skipLoadingOnRefresh: true,
+    data: (brief) => brief.missionText ?? fallback,
+    loading: () => briefAsync.asData?.value.missionText ?? fallback,
+    error: (_, _) => briefAsync.asData?.value.missionText ?? fallback,
+  );
 }

@@ -176,6 +176,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re using Today as a guest. Sign in anytime to sync across devices.'**
   String get guestModeBanner;
+
+  /// No description provided for @reflectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Reflection'**
+  String get reflectionTitle;
+
+  /// No description provided for @reflectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A sentence is enough…'**
+  String get reflectionHint;
+
+  /// No description provided for @reflectionSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save reflection'**
+  String get reflectionSave;
+
+  /// No description provided for @reflectionSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for today'**
+  String get reflectionSkip;
+
+  /// No description provided for @reflectionPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Close your day with one short thought.'**
+  String get reflectionPrompt;
+
+  /// No description provided for @reflectionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You reflected today — nice work.'**
+  String get reflectionDone;
+
+  /// No description provided for @reflectionStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflect'**
+  String get reflectionStart;
+
+  /// No description provided for @xpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'XP'**
+  String get xpLabel;
+
+  /// No description provided for @levelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get levelLabel;
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendarTitle;
+
+  /// No description provided for @calendarConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get calendarConnect;
+
+  /// No description provided for @calendarDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get calendarDisconnect;
+
+  /// No description provided for @calendarConnectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your device calendars to shape Morning Brief.'**
+  String get calendarConnectHint;
+
+  /// No description provided for @calendarConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar connected'**
+  String get calendarConnected;
+
+  /// No description provided for @calendarDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar access was not granted. You can try again anytime.'**
+  String get calendarDenied;
+
+  /// No description provided for @calendarEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on your calendar for today.'**
+  String get calendarEmpty;
+
+  /// No description provided for @calendarAllDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get calendarAllDay;
+
+  /// No description provided for @calendarRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh calendar'**
+  String get calendarRefresh;
+
+  /// No description provided for @syncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud Sync'**
+  String get syncTitle;
+
+  /// No description provided for @syncEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable sync'**
+  String get syncEnable;
+
+  /// No description provided for @syncDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get syncDisable;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncEnableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable sync to back up your captures across devices.'**
+  String get syncEnableHint;
+
+  /// No description provided for @syncEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sync is on. Changes upload when you\'re online.'**
+  String get syncEnabled;
+
+  /// No description provided for @syncNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sync queues locally until Supabase keys are added.'**
+  String get syncNotConfigured;
+
+  /// No description provided for @syncNoPending.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending changes'**
+  String get syncNoPending;
+
+  /// No description provided for @syncPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending change(s)'**
+  String syncPendingCount(int count);
+
+  /// No description provided for @syncLastAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced'**
+  String get syncLastAt;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 3 gentle nudges a day. Quiet hours 10pm–7am.'**
+  String get notificationsSubtitle;
+
+  /// No description provided for @notificationsEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get notificationsEnabled;
+
+  /// No description provided for @notificationsMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning Brief'**
+  String get notificationsMorning;
+
+  /// No description provided for @notificationsMission.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission check-in'**
+  String get notificationsMission;
+
+  /// No description provided for @notificationsReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening reflection'**
+  String get notificationsReflection;
+
+  /// No description provided for @notificationsQuietHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours: {start}–{end}'**
+  String notificationsQuietHours(String start, String end);
+
+  /// No description provided for @notificationsAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get notificationsAllow;
+
+  /// No description provided for @notificationsPermissionGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications scheduled for today'**
+  String get notificationsPermissionGranted;
+
+  /// No description provided for @notificationsPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission not granted — you can enable it in system settings'**
+  String get notificationsPermissionDenied;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
